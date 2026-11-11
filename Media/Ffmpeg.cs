@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading;
 using FFmpeg.AutoGen;
@@ -9,17 +10,32 @@ namespace PluginCore.Media;
 /// <summary>Loads bundled native FFmpeg libraries and decodes still images.</summary>
 public sealed unsafe class Ffmpeg
 {
-    private static readonly Lazy<string> NativeVersion = new(Initialize);
+    private static readonly string[] NativeLibraries =
+        ["avutil-61", "swresample-7", "swscale-10", "avcodec-63", "avformat-63", "avfilter-12", "avdevice-63"];
+    private readonly string _directory;
+    private readonly Lazy<string> _nativeVersion;
 
-    public string Version => NativeVersion.Value;
+    public Ffmpeg() : this(Path.Combine(AppContext.BaseDirectory, "tools", "ffmpeg")) { }
 
-    private static string Initialize()
+    public Ffmpeg(string directory)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(directory);
+        _directory = Path.GetFullPath(directory);
+        _nativeVersion = new Lazy<string>(() => Initialize(_directory));
+    }
+
+    public string Version => _nativeVersion.Value;
+    public string ToolDirectory => _directory;
+    public bool HasRequiredFiles => File.Exists(Path.Combine(_directory, "ffmpeg.exe")) &&
+        File.Exists(Path.Combine(_directory, "ffprobe.exe")) &&
+        NativeLibraries.All(library => File.Exists(Path.Combine(_directory, library + ".dll")));
+
+    private static string Initialize(string directory)
     {
         if (!OperatingSystem.IsWindows() || RuntimeInformation.ProcessArchitecture is not (Architecture.X64 or Architecture.Arm64))
             throw new PlatformNotSupportedException("Bundled LGPL FFmpeg libraries support Windows x64 and ARM64.");
-        var directory = Path.Combine(AppContext.BaseDirectory, "tools", "ffmpeg");
         // Load dependencies from the bundle without changing the process DLL search path.
-        foreach (var library in new[] { "avutil-61", "swresample-7", "swscale-10", "avcodec-63", "avformat-63", "avfilter-12", "avdevice-63" })
+        foreach (var library in NativeLibraries)
             NativeLibrary.Load(Path.Combine(directory, library + ".dll"), typeof(Ffmpeg).Assembly,
                 DllImportSearchPath.UseDllDirectoryForDependencies);
         ffmpeg.RootPath = directory;

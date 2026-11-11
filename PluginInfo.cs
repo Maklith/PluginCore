@@ -16,6 +16,8 @@ public struct PluginBaseInfo : IEquatable<PluginBaseInfo>
     public string Description { set; get; }
     public string Main { set; get; }
     public Dictionary<string, string> Dependencies { set; get; }
+    public Dictionary<string, string>? OptionalDependencies { set; get; }
+    public Dictionary<string, string>? OptionalDependencyDescriptions { set; get; }
     public string ToPlgString()
     {
         return NameSign;

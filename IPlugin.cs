@@ -14,6 +14,8 @@ public interface IPlugin
     public void OnEnabled(IServiceProvider serviceProvider, Dictionary<string, IServiceProvider> dependencyServiceProviders);
     public void OnDisabled();
 
+    public void OnOptionalDependenciesChanged(Dictionary<string, IServiceProvider> dependencyServiceProviders) { }
+
     public ValueTask OnDisabledAsync(CancellationToken cancellationToken = default)
     {
         OnDisabled();
