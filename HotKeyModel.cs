@@ -70,6 +70,10 @@ public partial class HotKeyModel : ObservableObject
     [ObservableProperty] [JsonIgnore]
     private bool _ignoreTextInput;
 
+    [ObservableProperty] [JsonIgnore]
+    [NotifyPropertyChangedFor(nameof(ScopeSummary))]
+    private bool _allowInFullScreen = true;
+
     [JsonIgnore]
     public string ProcessScopeDescription => ProcessScope switch
     {
@@ -79,11 +83,18 @@ public partial class HotKeyModel : ObservableObject
     };
 
     [JsonIgnore]
-    public string ScopeSummary => Type == HotKeyType.Mouse
-        ? MouseTrigger == MouseHotKeyTrigger.DragRelease
-            ? $"{ProcessScopeDescription} · 拖动 {DragDistancePixels}px 后释放"
-            : $"{ProcessScopeDescription} · 长按 {PressTimeMillis}ms"
-        : ProcessScopeDescription;
+    public string ScopeSummary
+    {
+        get
+        {
+            var summary = Type == HotKeyType.Mouse
+                ? MouseTrigger == MouseHotKeyTrigger.DragRelease
+                    ? $"{ProcessScopeDescription} · 拖动 {DragDistancePixels}px 后释放"
+                    : $"{ProcessScopeDescription} · 长按 {PressTimeMillis}ms"
+                : ProcessScopeDescription;
+            return AllowInFullScreen ? summary : $"{summary} · 全屏暂停";
+        }
+    }
 
     public bool CanExecuteInProcess(string? processName)
     {
@@ -136,6 +147,7 @@ public partial class HotKeyModel : ObservableObject
         ProcessScope = source.ProcessScope;
         ProcessNames = source.ProcessNames;
         IgnoreTextInput = source.IgnoreTextInput;
+        AllowInFullScreen = source.AllowInFullScreen;
         IsEnabled = source.IsEnabled;
     }
 
