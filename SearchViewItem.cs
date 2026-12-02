@@ -1,6 +1,7 @@
 #region
 
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Bitmap = Avalonia.Media.Imaging.Bitmap;
@@ -98,9 +99,10 @@ public partial class SearchViewItem : ObservableObject
 
     public string? IconPath { set; get; }
 
-    public Action<SearchViewItem?, string?>? Action { set; get; }
+    public string? ActionId { get; set; }
+    public IReadOnlyDictionary<string, object?>? ActionValues { get; set; }
 
-    public Func<SearchViewItem, Bitmap>? GetIconAction { set; get; }
+    public Func<SearchViewItem, Bitmap?>? GetIconAction { set; get; }
 
 
     public void Notify()

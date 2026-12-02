@@ -46,6 +46,7 @@ public enum StartupAction
 public class StartupResult
 {
     public StartupAction Action { get; set; }
+    public string? ActionId { get; set; }
     public string Value { get; set; } = string.Empty;
     public List<string> Values { get; set; } = new();
     public Dictionary<string, string> Extras { get; set; } = new();
@@ -71,10 +72,17 @@ public static class StartupArgumentManager
 
         var result = new StartupResult();
         var actionArg = args.FirstOrDefault(e => e.StartsWith("-action:", StringComparison.OrdinalIgnoreCase));
+        var actionIdArg = args.FirstOrDefault(e => e.StartsWith("-action-id:", StringComparison.OrdinalIgnoreCase));
         var valueArgIndex = Array.FindIndex(args, e => e.StartsWith("-value:", StringComparison.OrdinalIgnoreCase));
         var parsedValues = ParseValues(args, valueArgIndex);
 
-        if (!string.IsNullOrEmpty(actionArg))
+        if (!string.IsNullOrEmpty(actionIdArg))
+        {
+            result.ActionId = actionIdArg.Substring("-action-id:".Length).Trim().Trim('"');
+            result.Values = parsedValues;
+            result.Value = parsedValues.FirstOrDefault() ?? string.Empty;
+        }
+        else if (!string.IsNullOrEmpty(actionArg))
         {
             var actionStr = actionArg.Substring("-action:".Length);
             if (Enum.TryParse(actionStr, true, out StartupAction action))
@@ -292,6 +300,12 @@ public static class StartupArgumentManager
     public static string GenerateCmd(StartupAction action, string value)
     {
         return $"-action:{action} -value:\"{value}\"";
+    }
+
+    public static string GenerateActionCmd(string actionId, string value)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(actionId);
+        return $"-action-id:{actionId} -value:\"{value}\"";
     }
 
     public static string GenerateUrl(StartupAction action, string value)
