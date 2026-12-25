@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using PluginCore.CustomScenario;
+using PluginCore.Notifications;
 using PluginCore.Onnx;
 using Serilog.Core;
 
@@ -11,7 +12,7 @@ public class Kitopia
     public static IServiceProvider ServiceProvider;
     public static ISearchItemTool ISearchItemTool;
     public static IClipboardService IClipboardService;
-    public static IToastService IToastService;
+    public static INotificationService Notifications;
     [Obsolete("Use TypeNames with stable lang keys.")]
     public static Dictionary<string, string> _i18n;
     public static Dictionary<string, string> TypeNames;
